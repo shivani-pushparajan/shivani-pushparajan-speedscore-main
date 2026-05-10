@@ -218,6 +218,54 @@ writeRoundToTable(thisRound,rowIndex);
 }
 
 /*************************************************************************
+* @function deleteRound
+* @desc
+* Deletes the round at GlobalRoundIndex from GlobalUserData.rounds,
+* saves to localStorage, and removes the row from the Rounds table.
+* @global GlobalRoundIndex: index of round to delete
+* @global GlobalUserData: the current user's data object
+*************************************************************************/
+function deleteRound() {
+  const roundId = GlobalUserData.rounds[GlobalRoundIndex].roundNum;
+  GlobalUserData.rounds.splice(GlobalRoundIndex, 1);
+  localStorage.setItem(GlobalUserData.accountInfo.email,
+    JSON.stringify(GlobalUserData));
+  const deleteModal =
+    bootstrap.Modal.getInstance(document.getElementById('confirmDeleteRoundModal'));
+  deleteModal.hide();
+  document.getElementById("r-" + roundId).remove();
+  if (GlobalUserData.rounds.length === 0) {
+    const emptyRow = GlobalRoundsTable.querySelector("tbody").insertRow(0);
+    emptyRow.innerHTML = "<td colspan='9' class='centered'>No rounds logged</td>";
+  } else {
+    GlobalRoundsTableCaption.textContent =
+      "Table displaying " + GlobalUserData.rounds.length + " speedgolf rounds";
+  }
+}
+
+/*************************************************************************
+* @function confirmDelete
+* @desc
+* Opens the "Confirm Delete Round" modal dialog box for user to confirm
+* or cancel deletion of a round.
+* @param roundId: the unique round number of the round to delete
+* @global GlobalRoundIndex: set to index of round to delete
+* @global GlobalUserData: the current user's data object
+*************************************************************************/
+function confirmDelete(roundId) {
+  for (GlobalRoundIndex = 0; GlobalRoundIndex < GlobalUserData.rounds.length;
+       ++GlobalRoundIndex) {
+    if (GlobalUserData.rounds[GlobalRoundIndex].roundNum === roundId) {
+      break;
+    }
+  }
+  const deleteModal =
+    new bootstrap.Modal(document.getElementById('confirmDeleteRoundModal'));
+  document.getElementById('confirmDeleteBtn').onclick = deleteRound;
+  deleteModal.show();
+}
+
+/*************************************************************************
 * @function populateRoundsTable 
 * @desc 
 * Iterate through the userData.rounds array, adding a row corresponding
